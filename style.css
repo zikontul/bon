@@ -1,0 +1,38 @@
+/* Custom Scrollbar for the sidebar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 20px;
+}
+
+/* Ensure the print area is crisp */
+#print-area {
+    font-family: 'Arial', sans-serif; /* Standard safe font for PDF */
+    color: #000;
+}
+
+#print-area * {
+    box-sizing: border-box;
+}
+
+/* Print simulation for the screen */
+@media screen {
+    #print-area {
+        background: white;
+        margin: auto; 
+    }
+}
+
+/* Helpers to hide/show specific markers if needed, though implemented in HTML */
+.marker {
+    color: red;
+    font-weight: bold;
+    font-size: 10px;
+}

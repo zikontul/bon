@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Bon Pembayaran Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        #print-area {
+            width: 210mm;
+            height: 296mm;
+            background: white;
+            padding: 15mm;
+            margin: 0 auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            body,
+            html {
+                margin: 0;
+                padding: 0;
+                background: white;
+                height: 100%;
+                overflow: hidden;
+            }
+
+            #sidebar,
+            header,
+            button,
+            .bg-gray-500 {
+                display: none !important;
+            }
+
+            #print_container {
+                display: block !important;
+                padding: 0;
+                margin: 0;
+                width: 100%;
+                height: 100%;
+            }
+
+            #print-area {
+                box-shadow: none;
+                margin: 0;
+                width: 210mm;
+                height: 296mm;
+                padding: 15mm;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-500 min-h-screen font-sans text-slate-800">
+    <div class="flex flex-col lg:flex-row h-screen print:block">
+        <div id="sidebar"
+            class="w-full lg:w-96 bg-white border-r border-gray-200 overflow-y-auto p-5 shadow-xl z-20 flex-shrink-0 custom-scrollbar print:hidden">
+            <header class="mb-5 border-b pb-4">
+                <h1 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white p-1 rounded">BN</span> Bon Generator
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">Isi form untuk update real-time.</p>
+            </header>
+            <form id="bonForm" class="space-y-4 text-sm">
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Info Utama</h3>
+                    <div><label class="block text-xs font-medium text-slate-700 mb-1">Dibayarkan Kepada</label><input
+                            type="text" id="input_recipient"
+                            class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none"
+                            value=""></div>
+                </div>
+
+                <div id="items-container" class="space-y-4">
+                    <!-- Item 1 -->
+                    <div class="space-y-3 border-b pb-3">
+                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Item 1</h3>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Keterangan</label><textarea
+                                id="input_desc_1" rows="2"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none"></textarea>
+                        </div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Nominal (Rp)</label><input
+                                type="number" id="input_amount_1"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none item-amount"
+                                value="0"></div>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="space-y-3 border-b pb-3">
+                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Item 2</h3>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Keterangan</label><textarea
+                                id="input_desc_2" rows="2"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none"></textarea>
+                        </div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Nominal (Rp)</label><input
+                                type="number" id="input_amount_2"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none item-amount"
+                                value="0"></div>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="space-y-3 border-b pb-3 hidden item-group" id="group_3">
+                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Item 3</h3>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Keterangan</label><textarea
+                                id="input_desc_3" rows="2"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none"></textarea>
+                        </div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Nominal (Rp)</label><input
+                                type="number" id="input_amount_3"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none item-amount"
+                                value="0"></div>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="space-y-3 border-b pb-3 hidden item-group" id="group_4">
+                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Item 4</h3>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Keterangan</label><textarea
+                                id="input_desc_4" rows="2"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none"></textarea>
+                        </div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Nominal (Rp)</label><input
+                                type="number" id="input_amount_4"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none item-amount"
+                                value="0"></div>
+                    </div>
+                    <!-- Item 5 -->
+                    <div class="space-y-3 border-b pb-3 hidden item-group" id="group_5">
+                        <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Item 5</h3>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Keterangan</label><textarea
+                                id="input_desc_5" rows="2"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none"></textarea>
+                        </div>
+                        <div><label class="block text-xs font-medium text-slate-700 mb-1">Nominal (Rp)</label><input
+                                type="number" id="input_amount_5"
+                                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded focus:border-blue-500 outline-none item-amount"
+                                value="0"></div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="addNextItem()"
+                    class="w-full py-2 bg-blue-100 text-blue-700 font-bold rounded hover:bg-blue-200 text-xs">
+                    + Tambah Item Lain
+                </button>
+
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Project Details</h3>
+                    <div class="grid grid-cols-1 gap-2">
+                        <input type="text" id="input_code" placeholder="Code"
+                            class="w-full px-2 py-1.5 bg-slate-50 border rounded outline-none" value="">
+                        <input type="text" id="input_category" placeholder="Category"
+                            class="w-full px-2 py-1.5 bg-slate-50 border rounded outline-none" value="">
+                        <input type="text" id="input_proj_desc" placeholder="Desc"
+                            class="w-full px-2 py-1.5 bg-slate-50 border rounded outline-none" value="">
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Bank Details</h3>
+                    <div class="p-2 border rounded bg-slate-50 space-y-2">
+                        <p class="text-xs font-bold">Dari</p>
+                        <input type="text" id="input_sender_bank"
+                            class="w-full px-2 py-1 bg-white border rounded outline-none" value="UOB">
+                        <input type="text" id="input_sender_name"
+                            class="w-full px-2 py-1 bg-white border rounded outline-none"
+                            value="PT Sentosa Welindo Sejahtera">
+                        <input type="text" id="input_sender_acc"
+                            class="w-full px-2 py-1 bg-white border rounded outline-none" value="3903038886">
+                        <p class="text-xs font-bold mt-2">Kepada</p>
+                        <input type="text" id="input_receiver_bank"
+                            class="w-full px-2 py-1 bg-white border rounded outline-none" value="">
+                        <input type="text" id="input_receiver_name"
+                            class="w-full px-2 py-1 bg-white border rounded outline-none" value="">
+                        <input type="text" id="input_receiver_acc"
+                            class="w-full px-2 py-1 bg-white border rounded outline-none" value="">
+                    </div>
+                </div>
+                <!-- Attachments Section -->
+                <div class="space-y-3 border-t pt-3">
+                    <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Lampiran (Foto/PDF)</h3>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:bg-gray-50 transition-colors"
+                        id="drop-zone">
+                        <p class="text-xs text-slate-500 mb-2">Drag & Drop, Paste (Ctrl+V), atau Klik</p>
+                        <input type="file" id="file-input" multiple accept="image/*,application/pdf" class="hidden">
+                        <button type="button" onclick="document.getElementById('file-input').click()"
+                            class="px-3 py-1 bg-white border border-gray-300 rounded text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50">Pilih
+                            File</button>
+                    </div>
+                    <div id="attachments-list" class="space-y-2 max-h-40 overflow-y-auto">
+                        <!-- File previews will go here -->
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-blue-600 uppercase tracking-wider">Footer</h3>
+                    <input type="text" id="input_date"
+                        class="w-full px-2 py-1.5 bg-slate-50 border rounded outline-none"
+                        value="Palembang, 7 Januari 2026">
+                    <input type="text" id="input_signer"
+                        class="w-full px-2 py-1.5 bg-slate-50 border rounded outline-none"
+                        value="Anthony Koesnodihardjo">
+                </div>
+                <div class="pt-4 pb-12">
+                    <button type="button" onclick="generatePDF()"
+                        class="w-full py-3 bg-black hover:bg-gray-800 text-white font-bold rounded shadow-lg transition-transform transform active:scale-95 text-sm flex items-center justify-center gap-2">Download
+                        PDF</button>
+                </div>
+            </form>
+        </div>
+        <div id="print_container" class="flex-1 bg-gray-600 overflow-auto flex justify-center p-8 lg:p-12 print:p-0">
+            <div id="print-area">
+                <div class="border-[2px] border-black p-3 text-black"
+                    style="font-family: 'Arial', sans-serif; font-size: 11pt;">
+
+                    <!-- HEADER -->
+                    <div class="border-[2px] border-black text-center py-1 font-bold text-base mb-3">BON PEMBAYARAN
+                    </div>
+
+                    <!-- TOP INFO BOX -->
+                    <div class="border-[2px] border-black mb-3">
+                        <div class="flex border-b-[2px] border-black">
+                            <div class="w-32 px-2 py-1 font-medium text-sm">Dibayarkan kepada</div>
+                            <div class="px-2 py-1">:</div>
+                            <div class="flex-grow px-2 py-1 font-bold text-sm" id="prev_recipient"></div>
+                        </div>
+                        <div class="flex border-b-[2px] border-black">
+                            <div class="w-32 px-2 py-1 font-medium text-sm">Uang sebesar</div>
+                            <div class="px-2 py-1">:</div>
+                            <div class="flex-grow px-2 py-1"><span class="text-sm">Rp.</span> <span id="prev_amount"
+                                    class="font-bold ml-2">0</span></div>
+                        </div>
+                        <div class="flex">
+                            <div class="w-32 px-2 py-1 font-medium text-sm">Terbilang</div>
+                            <div class="px-2 py-1">:</div>
+                            <div class="flex-grow px-2 py-1 italic text-sm"><span id="prev_terbilang"># Rupiah #</span></div>
+                        </div>
+                    </div>
+
+                    <!-- TABLE SECTION -->
+                    <div class="mb-3">
+                        <div class="flex font-bold border-[2px] border-black text-sm">
+                            <div class="flex-grow px-2 py-1 border-r-[2px] border-black">KETERANGAN</div>
+                            <div class="w-32 px-2 py-1">NOMINAL</div>
+                        </div>
+                        <div class="border-x-[2px] border-b-[2px] border-black">
+                            <!-- Row 1 -->
+                            <div class="flex border-b-[2px] border-black min-h-[32px]" id="row_1">
+                                <div class="flex-grow px-2 py-1 border-r-[2px] border-black flex items-start">
+                                    <span class="mr-2 text-sm font-bold">1.</span>
+                                    <span id="prev_desc_1"
+                                        class="text-sm whitespace-pre-wrap break-words w-full"></span>
+                                </div>
+                                <div class="w-32 px-2 py-1 flex justify-between items-start text-sm">
+                                    <span>Rp.</span>
+                                    <span id="prev_item_nominal_1" class="font-medium">0</span>
+                                </div>
+                            </div>
+                            <!-- Row 2 -->
+                            <div class="flex border-b-[2px] border-black min-h-[32px]" id="row_2">
+                                <div class="flex-grow px-2 py-1 border-r-[2px] border-black flex items-start">
+                                    <span class="mr-2 text-sm font-bold">2.</span>
+                                    <span id="prev_desc_2"
+                                        class="text-sm whitespace-pre-wrap break-words w-full"></span>
+                                </div>
+                                <div class="w-32 px-2 py-1 flex justify-between items-start text-sm">
+                                    <span>Rp.</span>
+                                    <span id="prev_item_nominal_2" class="font-medium">0</span>
+                                </div>
+                            </div>
+                            <!-- Row 3 -->
+                            <div class="flex border-b-[2px] border-black min-h-[32px] hidden" id="row_3">
+                                <div class="flex-grow px-2 py-1 border-r-[2px] border-black flex items-start">
+                                    <span class="mr-2 text-sm font-bold">3.</span>
+                                    <span id="prev_desc_3"
+                                        class="text-sm whitespace-pre-wrap break-words w-full"></span>
+                                </div>
+                                <div class="w-32 px-2 py-1 flex justify-between items-start text-sm">
+                                    <span>Rp.</span>
+                                    <span id="prev_item_nominal_3" class="font-medium"></span>
+                                </div>
+                            </div>
+                            <!-- Row 4 -->
+                            <div class="flex border-b-[2px] border-black min-h-[32px] hidden" id="row_4">
+                                <div class="flex-grow px-2 py-1 border-r-[2px] border-black flex items-start">
+                                    <span class="mr-2 text-sm font-bold">4.</span>
+                                    <span id="prev_desc_4"
+                                        class="text-sm whitespace-pre-wrap break-words w-full"></span>
+                                </div>
+                                <div class="w-32 px-2 py-1 flex justify-between items-start text-sm">
+                                    <span>Rp.</span>
+                                    <span id="prev_item_nominal_4" class="font-medium"></span>
+                                </div>
+                            </div>
+                            <!-- Row 5 -->
+                            <div class="flex border-b-[2px] border-black min-h-[32px] hidden" id="row_5">
+                                <div class="flex-grow px-2 py-1 border-r-[2px] border-black flex items-start">
+                                    <span class="mr-2 text-sm font-bold">5.</span>
+                                    <span id="prev_desc_5"
+                                        class="text-sm whitespace-pre-wrap break-words w-full"></span>
+                                </div>
+                                <div class="w-32 px-2 py-1 flex justify-between items-start text-sm">
+                                    <span>Rp.</span>
+                                    <span id="prev_item_nominal_5" class="font-medium"></span>
+                                </div>
+                            </div>
+
+                            <div class="flex border-b-[2px] border-black h-8 bg-transparent">
+                                <div class="flex-grow border-r-[2px] border-black"></div>
+                                <div class="w-32"></div>
+                            </div>
+
+                            <!-- Total Row -->
+                            <div class="flex">
+                                <div
+                                    class="flex-grow px-2 py-1 border-r-[2px] border-black text-center font-bold text-sm">
+                                    TOTAL</div>
+                                <div class="w-32 px-2 py-1 flex justify-between text-sm font-bold">
+                                    <span>Rp.</span>
+                                    <span id="prev_total">376.500</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT DETAILS -->
+                    <div class="border-[2px] border-black px-2 py-1 mb-2 text-sm">
+                        <div class="flex">
+                            <div class="w-24 font-medium">Code</div>
+                            <div>: <span id="prev_code"></span></div>
+                        </div>
+                        <div class="flex">
+                            <div class="w-24 font-medium">Category</div>
+                            <div>: <span id="prev_category"></span></div>
+                        </div>
+                        <div class="flex">
+                            <div class="w-24 font-medium">Description</div>
+                            <div>: <span id="prev_proj_desc"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- BANK DETAILS -->
+                    <div class="border-[2px] border-black px-2 py-1 mb-2 text-sm">
+                        <div class="font-bold mb-1">Dibayarkan dari Rekening</div>
+                        <div class="flex">
+                            <div class="w-40">Bank</div>
+                            <div>: <span id="prev_sender_bank">UOB</span></div>
+                        </div>
+                        <div class="flex">
+                            <div class="w-40">Atas Nama Rekening</div>
+                            <div>: <span id="prev_sender_name">PT Sentosa Welindo Sejahtera</span></div>
+                        </div>
+                        <div class="flex">
+                            <div class="w-40">Nomor Rekening</div>
+                            <div>: <span id="prev_sender_acc">3903038886</span></div>
+                        </div>
+                    </div>
+
+                    <div class="border-[2px] border-black px-2 py-1 mb-4 text-sm">
+                        <div class="font-bold mb-1">Ke Rekening</div>
+                        <div class="flex">
+                            <div class="w-40">Bank</div>
+                            <div>: <span id="prev_receiver_bank"></span></div>
+                        </div>
+                        <div class="flex">
+                            <div class="w-40">Atas Nama Rekening</div>
+                            <div>: <span id="prev_receiver_name"></span></div>
+                        </div>
+                        <div class="flex">
+                            <div class="w-40">Nomor Rekening</div>
+                            <div>: <span id="prev_receiver_acc"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <div class="flex justify-between items-start mt-2">
+                        <div class="text-sm" id="prev_date">Palembang, 7 Januari 2026</div>
+                        <div class="flex flex-col items-center" style="min-width: 200px;">
+                            <div class="text-sm">Direktur</div>
+                            <div class="relative flex flex-col items-center mt-1" style="width: 60mm; height: 55mm;">
+                                <img src="data:image/png;base64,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"
+                                    class="h-40 w-auto object-contain" alt="SWS Logo" style="position: absolute; top: -10mm; left: 50%; transform: translateX(-50%); opacity: 0.45; mix-blend-mode: multiply; filter: brightness(1.2) contrast(1.05) saturate(1.1); pointer-events: none;">
+                                <div class="text-sm font-bold text-center" id="prev_signer" style="position: absolute; bottom: 18mm; left: 50%; transform: translateX(-50%); z-index: 1; white-space: nowrap;">Anthony Koesnodihardjo</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
